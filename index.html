@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<style>:root{color-scheme:light}body{margin:0;font:14px/1.5 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>글로벌 스토어 런칭 현황</title>
+</head>
+<body>
+
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* 레이아웃: 한 장 보고서. 위에서부터 결론 → 일정 관문 → 줄기별 상태 → 위험 → 정해진 것/안 정해진 것 */
+:root {
+  --bg: #f4f6f8; --surface: #ffffff; --ink: #15202b; --muted: #5b6775; --line: #dde3ea;
+  --accent: #1f5f8b; --accent-soft: #e3eef6;
+  --ok: #1d7a4f; --ok-bg: #e2f3ea; --warn: #9a6200; --warn-bg: #fbefd6; --risk: #b3322b; --risk-bg: #fbe4e2; --idle: #5b6775; --idle-bg: #e9edf1;
+  --cs: 55%; --bg-l: 92%; --fg-l: 27%;
+  --display: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --body: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+}
+:root[data-theme="dark"] {
+  --bg: #10161d; --surface: #18212b; --ink: #e8edf2; --muted: #9aa7b5; --line: #2a3643;
+  --accent: #7db8de; --accent-soft: #1d3345;
+  --ok: #6fd3a2; --ok-bg: #173527; --warn: #f0c15c; --warn-bg: #3a2e12; --risk: #ff9a92; --risk-bg: #40201e; --idle: #9aa7b5; --idle-bg: #232e3a;
+  --cs: 40%; --bg-l: 22%; --fg-l: 82%;
+  color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.65; }
+.gs-wrap { max-width: 1040px; margin: 0 auto; padding-block: 32px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 36px; }
+.gs-head { display: flex; flex-wrap: wrap; gap: 20px 32px; align-items: flex-end; justify-content: space-between; }
+.gs-head > div { min-width: 0; }
+.gs-eyebrow { font-size: 12.5px; letter-spacing: .08em; color: var(--muted); margin: 0 0 6px; }
+h1 { font-family: var(--display); font-size: clamp(26px, 5vw, 34px); line-height: 1.25; margin: 0; text-wrap: balance; }
+.gs-tag { color: var(--muted); margin: 6px 0 0; font-style: italic; }
+.gs-store { margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.gs-store a { font-family: var(--display); font-weight: 600; font-size: 15px; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 5px 14px; text-decoration: none; }
+.gs-store a:hover { text-decoration: underline; }
+.gs-store a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.gs-store span { color: var(--muted); font-size: 13px; }
+.gs-store a span { color: inherit; font-size: inherit; }
+.gs-dday { text-align: right; }
+.gs-dday b { font-family: var(--display); font-size: clamp(40px, 9vw, 56px); line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; display: block; }
+.gs-dday span { color: var(--muted); font-size: 13.5px; }
+h2 { font-family: var(--display); font-size: 19px; margin: 0 0 12px; }
+.gs-sub { color: var(--muted); font-size: 13.5px; margin: -6px 0 14px; }
+.gs-verdict { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px 22px; }
+.gs-verdict p { margin: 0; max-width: 62ch; }
+.gs-verdict p + p { margin-top: 8px; color: var(--muted); }
+.gs-verdict strong { font-weight: 700; }
+
+/* 일정 막대 */
+.gs-track { position: relative; height: 10px; background: var(--line); border-radius: 5px; margin: 26px 4px 30px; }
+.gs-track-fill { position: absolute; inset: 0 auto 0 0; background: var(--accent); border-radius: 5px; }
+.gs-tick { position: absolute; top: -4px; width: 2px; height: 18px; background: var(--ink); opacity: .55; transform: translateX(-1px); }
+.gs-today { position: absolute; top: -24px; transform: translateX(-50%); font-size: 12px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+.gs-ends { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); margin: -22px 4px 14px; font-variant-numeric: tabular-nums; }
+.gs-gates { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.gs-gates li { display: grid; grid-template-columns: 92px 1fr auto; gap: 4px 14px; align-items: baseline; padding: 11px 0; border-top: 1px solid var(--line); }
+.gs-gates li > * { min-width: 0; }
+.gs-gates time { font-variant-numeric: tabular-nums; font-weight: 700; }
+.gs-gates small { display: block; color: var(--muted); font-size: 13.5px; }
+.gs-left { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gs-gates li.is-past { opacity: .55; }
+.gs-gates li.is-open time { color: var(--accent); }
+
+/* 상태 표시 */
+.gs-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
+.gs-chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.gs-ok { color: var(--ok); background: var(--ok-bg); } .gs-warn { color: var(--warn); background: var(--warn-bg); }
+.gs-risk { color: var(--risk); background: var(--risk-bg); } .gs-idle { color: var(--idle); background: var(--idle-bg); }
+.gs-streams { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.gs-stream { display: grid; grid-template-columns: 150px 84px 1fr; gap: 6px 16px; padding: 14px 18px; align-items: start; }
+.gs-stream + .gs-stream { border-top: 1px solid var(--line); }
+.gs-stream > * { min-width: 0; }
+.gs-stream h3 { font-size: 15px; margin: 0; font-weight: 700; }
+.gs-stream h3 span { display: block; font-weight: 400; font-size: 12.5px; color: var(--muted); }
+.gs-stream p { margin: 0; }
+.gs-next { color: var(--muted); font-size: 13.5px; margin-top: 3px !important; }
+.gs-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 12.5px; color: var(--muted); margin-top: 10px; }
+
+.gs-risks { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 14px; counter-reset: r; }
+.gs-risks li { counter-increment: r; display: grid; grid-template-columns: 28px 1fr; gap: 0 10px; }
+.gs-risks li::before { content: counter(r); font-family: var(--display); font-weight: 700; color: var(--risk); font-size: 18px; line-height: 1.4; }
+.gs-risks li::before { grid-row: 1 / span 2; }
+.gs-risks b, .gs-risks span { grid-column: 2; min-width: 0; }
+.gs-risks b { display: block; }
+.gs-risks span { color: var(--muted); display: block; max-width: 66ch; }
+
+.gs-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 28px 36px; }
+.gs-two > section { min-width: 0; }
+.gs-list { margin: 0; padding: 0; list-style: none; }
+.gs-list li { padding: 9px 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 96px 1fr; gap: 2px 12px; }
+.gs-list li > * { min-width: 0; }
+.gs-list dt, .gs-list .k { color: var(--muted); font-size: 13.5px; }
+.gs-done { margin: 0; padding-left: 18px; color: var(--muted); }
+.gs-done li + li { margin-top: 4px; }
+.gs-foot { color: var(--muted); font-size: 12.5px; border-top: 1px solid var(--line); padding-top: 14px; }
+
+/* 달력 */
+.gs-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.gs-fbtn { font: inherit; font-size: 13px; font-weight: 500; border: 1px solid transparent; border-radius: 999px; padding: 4px 12px; cursor: pointer; color: hsl(var(--h) var(--cs) var(--fg-l)); background: hsl(var(--h) var(--cs) var(--bg-l)); }
+.gs-fbtn[aria-pressed="false"] { background: transparent; border-color: var(--line); color: var(--muted); }
+.gs-fbtn:focus-visible, .gs-fall:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.gs-fall { font: inherit; font-size: 13px; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; cursor: pointer; background: var(--surface); color: var(--ink); }
+.gs-theme { margin-left: 10px; letter-spacing: 0; font-size: 12px; padding: 2px 10px; vertical-align: middle; }
+.gs-fbtn small { opacity: .75; font-variant-numeric: tabular-nums; margin-left: 4px; }
+.gs-cal { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.gs-cal-head, .gs-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.gs-cal-head span { font-size: 12px; color: var(--muted); padding: 8px; text-align: center; border-bottom: 1px solid var(--line); }
+.gs-day { min-height: 96px; padding: 6px; border-top: 1px solid var(--line); border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.gs-week:first-child .gs-day { border-top: 0; } .gs-day:first-child { border-left: 0; }
+.gs-day.is-out { background: var(--bg); }
+.gs-num { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.gs-day.is-today .gs-num { color: var(--surface); background: var(--accent); border-radius: 999px; padding: 0 7px; align-self: flex-start; font-weight: 700; }
+.gs-day.is-open .gs-num { color: var(--risk); font-weight: 700; }
+.gs-ev { font-size: 11.5px; line-height: 1.35; padding: 3px 6px; border-radius: 5px; color: hsl(var(--h) var(--cs) var(--fg-l)); background: hsl(var(--h) var(--cs) var(--bg-l)); overflow-wrap: anywhere; }
+.gs-ev.is-done, .gs-ag-item.is-done b { text-decoration: line-through; opacity: .55; }
+.gs-agenda { display: none; flex-direction: column; }
+.gs-ag-day { display: grid; grid-template-columns: 74px 1fr; gap: 4px 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.gs-ag-day > * { min-width: 0; }
+.gs-ag-day time { font-weight: 700; font-variant-numeric: tabular-nums; font-size: 13.5px; }
+.gs-ag-day.is-today time { color: var(--accent); }
+.gs-ag-list { display: flex; flex-direction: column; gap: 6px; }
+.gs-ag-item { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
+.gs-ag-item b { font-weight: 500; }
+.gs-tagc { font-size: 11.5px; padding: 1px 8px; border-radius: 999px; white-space: nowrap; color: hsl(var(--h) var(--cs) var(--fg-l)); background: hsl(var(--h) var(--cs) var(--bg-l)); }
+.gs-after { color: var(--muted); font-size: 13px; margin: 10px 0 0; }
+.gs-view { display: flex; gap: 8px; margin-left: auto; }
+.gs-calbar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; margin-bottom: 4px; }
+.gs-calbar h2 { margin: 0 0 8px; }
+.gs-cal.is-list .gs-cal-head, .gs-cal.is-list .gs-weeks { display: none; }
+.gs-cal.is-list .gs-agenda { display: flex; padding: 0 16px; }
+.gs-cal.is-list .gs-agenda .gs-ag-day:first-child { border-top: 0; }
+@media (max-width: 700px) {
+  .gs-cal .gs-cal-head, .gs-cal .gs-weeks { display: none; }
+  .gs-cal .gs-agenda { display: flex; padding: 0 14px; }
+  .gs-cal .gs-agenda .gs-ag-day:first-child { border-top: 0; }
+  .gs-view { display: none; }
+}
+@media (max-width: 620px) {
+  .gs-dday { text-align: left; }
+  .gs-stream { grid-template-columns: 1fr auto; }
+  .gs-stream > div:last-child { grid-column: 1 / -1; }
+  .gs-gates li { grid-template-columns: 78px 1fr; }
+  .gs-left { grid-column: 2; }
+  .gs-list li { grid-template-columns: 1fr; }
+}
+</style>
+
+<div class="gs-wrap">
+  <header class="gs-head">
+    <div>
+      <p class="gs-eyebrow">UNSPECIALTY GLOBAL STORE · SHOPIFY <button type="button" class="gs-fall gs-theme" id="themebtn">밝은 화면으로</button></p>
+      <h1 id="title">글로벌 스토어 런칭 현황</h1>
+      <p class="gs-tag">Korea's best specialty roasters, shipped to your door.</p>
+      <p class="gs-store"><a href="https://global.unspecialty.com" target="_blank" rel="noopener">global.unspecialty.com <span aria-hidden="true">↗</span></a><span>지금 스토어 화면 보기</span></p>
+    </div>
+    <div class="gs-dday">
+      <b id="dday">D-51</b>
+      <span>2027년 1월 20일(수) 정식 오픈 · 달력 <span id="asof">2026-12-01</span> 갱신</span>
+    </div>
+  </header>
+
+  <section class="gs-verdict" id="verdict">
+    <h2>한 줄 결론</h2>
+    <p><strong>1월 20일 오픈은 아직 맞출 수 있습니다.</strong> 스토어와 결제는 일정보다 앞서 있습니다. 스토어가 공개됐고, PayPal이 연결됐고, 엑심베이는 심사 중입니다.</p>
+    <p>남은 고비는 두 가지입니다. 창고(3PL)는 12월 2일, 미국 FDA 대행사는 12월 9일까지 정해야 12월 22일 테스트 발송을 할 수 있습니다. 창고도 FDA 시설 등록 대상이라 두 일이 이어져 있습니다.</p>
+  </section>
+
+  <section id="schedule">
+    <h2>오픈까지의 관문</h2>
+    <p class="gs-sub">준비 시작(11/17)부터 정식 오픈(1/20)까지 64일입니다. 눈금은 아래 관문 날짜입니다.</p>
+    <div class="gs-track" id="track" aria-hidden="true"><div class="gs-track-fill" id="fill"></div></div>
+    <div class="gs-ends"><span>11/17 시작</span><span>1/20 오픈</span></div>
+    <ol class="gs-gates" id="gates"></ol>
+  </section>
+
+
+  <section id="calendar">
+    <div class="gs-calbar">
+      <h2>달력으로 보기</h2>
+      <div class="gs-view"><button type="button" class="gs-fall" id="viewbtn">목록으로 보기</button></div>
+    </div>
+    <p class="gs-sub">할 일을 마감일에 놓았습니다. 색은 카테고리이고, 카테고리를 누르면 그것만 볼 수 있습니다. 줄이 그어진 일은 끝난 일입니다.</p>
+    <div class="gs-filters" id="filters"></div>
+    <div class="gs-cal" id="cal">
+      <div class="gs-cal-head"><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span><span>일</span></div>
+      <div class="gs-weeks" id="weeks"></div>
+      <div class="gs-agenda" id="agenda"></div>
+    </div>
+    <p class="gs-after" id="after"></p>
+  </section>
+
+  <section id="streams">
+    <h2>카테고리별 상태</h2>
+    <div class="gs-streams">
+      <div class="gs-stream"><h3>Shopify 스토어<span>구축 + UI·UX · 이창은 · 박성호 · 백승민</span></h3><span class="gs-chip gs-ok">정상</span>
+        <div><p>스토어를 공개했습니다. 도메인(global.unspecialty.com), 테마, 정책 페이지, 미국·캐나다 마켓, 첫 상품 등록까지 끝났습니다. 홈·상품 화면의 임시 내용을 실제 내용으로 바꾸는 일이 남았습니다.</p><p class="gs-next">다음: 12/16 1월 상품 전체 등록, UI·UX 검토</p></div></div>
+      <div class="gs-stream"><h3>결제·재무·세무<span>양욱진</span></h3><span class="gs-chip gs-ok">정상</span>
+        <div><p>PayPal 계정을 스토어에 연결했습니다(11/26). 엑심베이는 11/30에 심사를 신청해 승인을 기다리는 중입니다. PayPal 정산 계좌 연결은 PayPal 쪽 오류가 풀리기를 기다립니다.</p><p class="gs-next">다음: 엑심베이 승인 뒤 활성화, 12/23 결제 테스트</p></div></div>
+      <div class="gs-stream"><h3>물류<span>이창은</span></h3><span class="gs-chip gs-warn">주의</span>
+        <div><p>DHL 2027년 운임을 받았고 미국 배송비를 $14, $99 이상 무료로 정했습니다. 창고(3PL)는 야무짐이 1순위이고, 야무짐의 주문 관리 프로그램(이지어드민)이 Shopify와 연동된다는 것을 확인했습니다. DHL 운송장 출력과 픽업 방식은 확인 중입니다.</p><p class="gs-next">다음: 12/2 3PL 확정, 12/9 주문 연동(이지어드민), 12/22 테스트 발송</p></div></div>
+      <div class="gs-stream"><h3>FDA·통관<span>이창은 · 양욱진</span></h3><span class="gs-chip gs-risk">위험</span>
+        <div><p>미국은 소포마다 사전신고, 수입자(FSVP) 지정, 보관 창고의 시설 등록이 필요합니다. 맡길 미국 대행사를 조사 중입니다. 로스터리 세 곳의 FDA 정보 회신을 확인하고 있습니다.</p><p class="gs-next">다음: 12/9 대행사 선정, 12/16 창고 등록, 12/31 로스터리 갱신 마감</p></div></div>
+      <div class="gs-stream"><h3>상품·로스터리<span>이창은</span></h3><span class="gs-chip gs-warn">주의</span>
+        <div><p>1월 클라리멘토, 2월 에어리가 확정됐습니다. 1월에 팔 원두 4~6종과 수출용 판매가는 새 DHL 운임을 반영해 정하는 중입니다.</p><p class="gs-next">다음: 12/9 라인업·판매가 확정, 12/23 첫 발주 수량</p></div></div>
+      <div class="gs-stream"><h3>패키지<span>백승민 · 이창은</span></h3><span class="gs-chip gs-warn">주의</span>
+        <div><p>박스 디자인 미팅을 두 번 했고 견적을 받고 있습니다. 제작에 2~3주가 걸려 12월 9일 발주가 중요합니다.</p><p class="gs-next">다음: 12/7 영문 스티커 문안, 12/9 박스 제작 발주</p></div></div>
+      <div class="gs-stream"><h3>콘텐츠·마케팅·런칭<span>이창은 · 백승민</span></h3><span class="gs-chip gs-idle">시작 전</span>
+        <div><p>핵심 메시지와 첫 고객층은 정했습니다. 영문 콘텐츠와 사진은 12월 둘째 주에 시작합니다.</p><p class="gs-next">다음: 12/16 영문 콘텐츠·사진, 12/23 런칭 알림 대상, 1/13 런칭 콘텐츠 예약</p></div></div>
+      <div class="gs-stream"><h3>기타 오퍼레이션<span>이창은</span></h3><span class="gs-chip gs-idle">진행 예정</span>
+        <div><p>담당은 정해졌고 내부 싱크 미팅을 하고 있습니다. 중국은 결제·통관을 묶어 처리할 업체와 접속 속도를 보고 진행 여부를 정합니다.</p><p class="gs-next">다음: 12/9 중국 진행 판단, 12/22 테스트 발송, 1/15 소프트 오픈</p></div></div>
+    </div>
+    <div class="gs-legend"><span class="gs-chip gs-ok">정상</span> 일정대로 <span class="gs-chip gs-warn">주의</span> 곧 풀려야 함 <span class="gs-chip gs-risk">위험</span> 늦어지면 오픈이 밀림</div>
+  </section>
+
+  <section id="risks">
+    <h2>늦어지면 오픈이 밀리는 것</h2>
+    <ol class="gs-risks">
+      <li><b>미국 FDA 대행사가 12/9까지 정해지지 않는 경우</b><span>사전신고와 수입자 지정 없이는 12/22 테스트 발송을 할 수 없습니다. 수입자 지정 누락은 통관 억류의 가장 흔한 원인입니다(코트라, 11/23).</span></li>
+      <li><b>창고(3PL) 확정이 이번 주를 넘기는 경우</b><span>주문 연동은 가능하지만, 야무짐이 DHL 운송장 출력이나 픽업을 맡지 못하면 CJ대한통운 등으로 바꿔야 하고, 주문 연동과 창고의 FDA 시설 등록을 그쪽에 맞춰 다시 해야 합니다.</span></li>
+      <li><b>박스 발주가 12/9를 넘기는 경우</b><span>제작에 2~3주가 걸립니다. 못 맞추면 기성 무지 박스에 로고 스티커를 붙여 오픈합니다.</span></li>
+      <li><b>로스터리의 FDA 등록 갱신이 12/31을 넘기는 경우</b><span>갱신하지 않은 곳은 내년부터 미국으로 보낼 수 없습니다. 1월 클라리멘토의 갱신 완료가 오픈의 조건입니다.</span></li>
+      <li><b>엑심베이 심사가 길어지는 경우</b><span>12/23 결제 테스트 전에 승인이 나야 합니다. 그 전까지는 PayPal로만 결제를 받을 수 있습니다.</span></li>
+    </ol>
+  </section>
+
+  <div class="gs-two">
+    <section id="decided">
+      <h2>정해진 것</h2>
+      <ul class="gs-list">
+        <li><span class="k">채널</span><span>Shopify 한 스토어, 주소 global.unspecialty.com</span></li>
+        <li><span class="k">명의</span><span>한국 법인</span></li>
+        <li><span class="k">판매 지역</span><span>미국·캐나다 마켓 개설. 중국은 12/9 판단</span></li>
+        <li><span class="k">목표</span><span>미국·중국 합산 월 매출 3,000만 원</span></li>
+        <li><span class="k">판매 방식</span><span>매달 국내 로스터리 1곳, 원두 4~6종을 한 달 판매. 언페이지 드립백 함께</span></li>
+        <li><span class="k">라인업</span><span>1월 클라리멘토, 2월 에어리</span></li>
+        <li><span class="k">배송비</span><span>DHL 특송 $14, $99 이상 무료</span></li>
+        <li><span class="k">결제</span><span>PayPal 연결 완료, 엑심베이(카드) 심사 중</span></li>
+        <li><span class="k">패키지</span><span>로스터리 원포장 + 크라프트 로고 박스 + 흰 택배 박스</span></li>
+        <li><span class="k">담당</span><span>이창은 운영 전반 · 양욱진 결제·재무·세무·법률 · 박성호 기술 검토 · 백승민 디자인</span></li>
+      </ul>
+    </section>
+    <section id="open">
+      <h2>아직 정해지지 않은 것</h2>
+      <ul class="gs-list">
+        <li><span class="k">3PL</span><span>야무짐 1순위(Shopify 주문 연동 가능 확인). 12/2 확정 목표</span></li>
+        <li><span class="k">관세 방식</span><span>고객 부담(DAP)과 선납(DDP) 중 선택. 12/9</span></li>
+        <li><span class="k">FDA 대행사</span><span>조사 중. 12/9 선정 목표</span></li>
+        <li><span class="k">1월 원두</span><span>클라리멘토 원두 4~6종과 수출용 판매가. 12/9</span></li>
+        <li><span class="k">박스</span><span>시안·규격과 제작 업체. 12/9 발주 목표</span></li>
+                <li><span class="k">중국</span><span>12/9에 진행·보류 판단</span></li>
+        <li><span class="k">런칭 혜택</span><span>혜택·보도자료 여부. 12/23까지</span></li>
+      </ul>
+    </section>
+  </div>
+
+  <section id="done">
+    <h2>지금까지 끝낸 것</h2>
+    <ul class="gs-done">
+      <li>스토어 공개: 도메인 연결, 테마, 정책 페이지, 미국·캐나다 마켓, 첫 상품 등록</li>
+      <li>PayPal 연결(11/26), 엑심베이 심사 신청(11/30)</li>
+      <li>DHL 미팅과 2027년 운임 수령(11/25), 미국 배송비 결정</li>
+      <li>1월·2월 로스터리와 판매 방식 확정(11/23)</li>
+      <li>코트라 상담으로 미국 FDA 절차 확인, 창림 관세사 1차 답변(11/23)</li>
+      <li>박스 디자인 미팅 2회(11/20, 11/26)</li>
+      <li>담당자와 역할 확정(11/17), 내부 싱크 미팅(11/25)</li>
+    </ul>
+  </section>
+
+  <p class="gs-foot">달력은 평일 아침에 자동으로 갱신됩니다. 결론·카테고리별 상태 등 글 내용 기준일 2026-11-30. 남은 날짜는 페이지를 여는 날 기준으로 다시 계산됩니다.</p>
+</div>
+
+<script>
+(function () {
+  var START = new Date(2026, 10, 17), OPEN = new Date(2027, 0, 20), DAY = 86400000;
+  var now = new Date(); var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  var gates = [
+    { d: new Date(2026, 10, 27), t: "결제·물류 방향 결정", s: "결제사 신청과 배송비 결정은 완료. 3PL 확정은 진행 중" },
+    { d: new Date(2026, 11, 9),  t: "발주와 대행사 선정", s: "박스 제작 발주, 미국 FDA 대행사, 중국 진행 판단" },
+    { d: new Date(2026, 11, 22), t: "테스트 발송", s: "미국·중국으로 실제 주문을 보내 통관·배송 확인" },
+    { d: new Date(2026, 11, 31), t: "FDA 등록 갱신 마감", s: "로스터리의 올해 갱신이 끝나야 내년에 미국 발송 가능" },
+    { d: new Date(2027, 0, 11),  t: "초도 재고 입고", s: "1월 판매 원두와 박스가 창고에 도착" },
+    { d: new Date(2027, 0, 15),  t: "소프트 오픈", s: "지인·팝업 고객 대상 실제 주문" },
+    { d: new Date(2027, 0, 20),  t: "정식 오픈", s: "스토어 공개, 런칭 알림 발송" }
+  ];
+  var span = OPEN - START, pct = function (d) { return Math.max(0, Math.min(100, (d - START) / span * 100)); };
+  var left = Math.round((OPEN - today) / DAY);
+  document.getElementById("dday").textContent = left > 0 ? "D-" + left : left === 0 ? "D-DAY" : "오픈 +" + (-left) + "일";
+  document.getElementById("fill").style.width = pct(today) + "%";
+  var track = document.getElementById("track");
+  gates.forEach(function (g) { var i = document.createElement("i"); i.className = "gs-tick"; i.style.left = pct(g.d) + "%"; track.appendChild(i); });
+  if (today >= START && today <= OPEN) { var m = document.createElement("span"); m.className = "gs-today"; m.style.left = Math.max(6, Math.min(94, pct(today))) + "%"; m.textContent = "오늘"; track.appendChild(m); }
+  var ol = document.getElementById("gates"), wk = ["일", "월", "화", "수", "목", "금", "토"], nextMarked = false;
+  gates.forEach(function (g) {
+    var li = document.createElement("li"), n = Math.round((g.d - today) / DAY);
+    if (n < 0) li.className = "is-past"; else if (!nextMarked) { li.className = "is-open"; nextMarked = true; }
+    var tm = document.createElement("time"); tm.textContent = (g.d.getMonth() + 1) + "/" + g.d.getDate() + " (" + wk[g.d.getDay()] + ")";
+    var body = document.createElement("div"); var b = document.createElement("b"); b.textContent = g.t; var s = document.createElement("small"); s.textContent = g.s; body.appendChild(b); body.appendChild(s);
+    var l = document.createElement("span"); l.className = "gs-left"; l.textContent = n < 0 ? "지남" : n === 0 ? "오늘" : n + "일 남음";
+    li.appendChild(tm); li.appendChild(body); li.appendChild(l); ol.appendChild(li);
+  });
+})();
+</script>
+
+<script>
+(function () {
+  var TASKS = [{"t": "담당자(R&R) 확정", "d": "2026-11-17", "c": "기타 오퍼레이션", "done": true, "o": "이창은"}, {"t": "백승민님께 박스 의뢰·1차 미팅", "d": "2026-11-20", "c": "패키지", "done": true, "o": "이창은 · 백승민"}, {"t": "회사 공용 메일 만들기 (dev@)", "d": "2026-11-20", "c": "Shopify 스토어", "done": true, "o": "이창은"}, {"t": "1월 클라리멘토·2월 에어리 로스터리 확정", "d": "2026-11-23", "c": "상품·로스터리", "done": true, "o": "이창은"}, {"t": "맥파이앤타이거 Shopify 자문 미팅", "d": "2026-11-23", "c": "Shopify 스토어", "done": true, "o": "이창은"}, {"t": "창림 관세사 1차 확인", "d": "2026-11-23", "c": "FDA·통관", "done": true, "o": "이창은"}, {"t": "코트라 미국 FDA 상담", "d": "2026-11-23", "c": "FDA·통관", "done": true, "o": "이창은"}, {"t": "Shopify Grow 요금제 결제·사업자 정보·2단계 인증", "d": "2026-11-24", "c": "Shopify 스토어", "done": true, "o": "이창은"}, {"t": "DHL 담당자 대면 미팅 (15:00)", "d": "2026-11-25", "c": "물류", "done": true, "o": "이창은"}, {"t": "해외판매 싱크 (14:00~15:00)", "d": "2026-11-25", "c": "Shopify 스토어", "done": true, "o": "이창은 · 박성호"}, {"t": "박스 후속 미팅 (디자인 초안)", "d": "2026-11-26", "c": "패키지", "done": true, "o": "이창은 · 백승민"}, {"t": "결제사 신청 (엑심베이 + PayPal 비즈니스)", "d": "2026-11-27", "c": "결제·재무·세무", "done": true, "o": "양욱진"}, {"t": "엑심베이 심사용 스토어 기본 화면", "d": "2026-11-27", "c": "Shopify 스토어", "done": true, "o": "이창은 · 박성호 · 양욱진"}, {"t": "엑심베이 고객확인(KYC) 법인 공동인증서 단계 끝내기 (Windows PC)", "d": "2026-11-30", "c": "결제·재무·세무", "done": true, "o": ""}, {"t": "3PL 확정 (야무짐, 안 되면 CJ대한통운·파스토)", "d": "2026-12-02", "c": "물류", "done": false, "o": "이창은"}, {"t": "CJ대한통운 정보요청서 회신·미팅 잡기", "d": "2026-12-02", "c": "물류", "done": false, "o": "이창은"}, {"t": "FDA 시설 등록 가이드 초안 검토 (수요일 미팅용)", "d": "2026-12-02", "c": "FDA·통관", "done": false, "o": "이창은 · 양욱진"}, {"t": "도메인 정하기", "d": "2026-12-02", "c": "Shopify 스토어", "done": true, "o": "이창은"}, {"t": "야무짐에 확인: DUNS 번호·FDA 시설 등록 협조·DHL 운송장 출력·픽업", "d": "2026-12-02", "c": "물류", "done": false, "o": "이창은"}, {"t": "주간 진행상황 점검 미팅 (12/2 수)", "d": "2026-12-02", "c": "기타 오퍼레이션", "done": false, "o": "이창은 · 양욱진 · 박성호"}, {"t": "중국 역직구 대행사 견적", "d": "2026-12-02", "c": "기타 오퍼레이션", "done": false, "o": "이창은"}, {"t": "마켓 설정 (미국·캐나다 개설, 기본 통화 USD)", "d": "2026-12-04", "c": "Shopify 스토어", "done": true, "o": "이창은 · 박성호"}, {"t": "정책 페이지 게시 (배송·환불·개인정보·약관·문의)", "d": "2026-12-04", "c": "Shopify 스토어", "done": true, "o": "이창은 · 박성호 · 양욱진"}, {"t": "box4u에서 해외 배송 박스 임시 견적 확인하기", "d": "2026-12-07", "c": "패키지", "done": false, "o": "이창은 · 백승민"}, {"t": "박스 시안·규격 확정", "d": "2026-12-07", "c": "패키지", "done": false, "o": "백승민 · 이창은"}, {"t": "영문 스티커 문안 확정", "d": "2026-12-07", "c": "패키지", "done": false, "o": "이창은"}, {"t": "클라리멘토·에어리·커피앤두 FDA 확인 (등록번호·2026 갱신·원라벨 사진)", "d": "2026-12-07", "c": "FDA·통관", "done": false, "o": "이창은"}, {"t": "1월 클라리멘토 라인업 확정 (원두 4~6종 + 드립백)", "d": "2026-12-09", "c": "상품·로스터리", "done": false, "o": "이창은"}, {"t": "DHL 운송장 앱 설치", "d": "2026-12-09", "c": "물류", "done": false, "o": "이창은 · 박성호"}, {"t": "관세 방식 확정 (고객 부담 DAP / 선납 DDP)", "d": "2026-12-09", "c": "물류", "done": false, "o": "이창은"}, {"t": "로스터리 조건 확인 (원포장 해외 판매·영문 스티커 부착·2주 주기 발주)", "d": "2026-12-09", "c": "상품·로스터리", "done": false, "o": "이창은"}, {"t": "미국 FDA 대행사 선정 (미국 대리인·야무짐 등록·사전신고·FSVP 수입자)", "d": "2026-12-09", "c": "FDA·통관", "done": false, "o": "양욱진 · 이창은"}, {"t": "박스 2종 제작 발주", "d": "2026-12-09", "c": "패키지", "done": false, "o": "백승민 · 이창은"}, {"t": "수출용 판매가 산정 (USD)", "d": "2026-12-09", "c": "상품·로스터리", "done": false, "o": "이창은"}, {"t": "스토어 기본 설정 (테마·도메인·결제 연결·세금)", "d": "2026-12-09", "c": "Shopify 스토어", "done": false, "o": "이창은 · 박성호 · 백승민"}, {"t": "엑심베이에 알리페이가 결제 목록에 없는 이유 확인", "d": "2026-12-09", "c": "결제·재무·세무", "done": false, "o": "양욱진"}, {"t": "이지어드민 Shopify 연동", "d": "2026-12-09", "c": "물류", "done": false, "o": "이창은 · 박성호"}, {"t": "인서트 카드 발주", "d": "2026-12-09", "c": "패키지", "done": false, "o": "백승민 · 이창은"}, {"t": "주간 진행상황 점검 미팅 (12/9 수)", "d": "2026-12-09", "c": "기타 오퍼레이션", "done": false, "o": "이창은 · 양욱진 · 박성호"}, {"t": "중국 진행 판단", "d": "2026-12-09", "c": "기타 오퍼레이션", "done": false, "o": "이창은"}, {"t": "1월 상품 전체 등록 (원두 4~6종 + 드립백 + 묶음)", "d": "2026-12-16", "c": "Shopify 스토어", "done": false, "o": "이창은"}, {"t": "DHL 정기 픽업(고양 센터) 협의", "d": "2026-12-16", "c": "물류", "done": false, "o": "이창은"}, {"t": "고객 문의용 메일 주소 정하기 (hello@ 등)", "d": "2026-12-16", "c": "Shopify 스토어", "done": false, "o": "이창은"}, {"t": "묶음 세트 구성 정하기", "d": "2026-12-16", "c": "상품·로스터리", "done": false, "o": "이창은"}, {"t": "상품 사진 (봉투 실물 + 박스 목업, 연출 컷)", "d": "2026-12-16", "c": "콘텐츠·마케팅·런칭", "done": false, "o": "백승민 · 이창은"}, {"t": "상품별 HS 코드 확정 (원두·드립백)", "d": "2026-12-16", "c": "FDA·통관", "done": false, "o": "이창은"}, {"t": "스토어 UI·UX 검토", "d": "2026-12-16", "c": "Shopify 스토어", "done": false, "o": "백승민"}, {"t": "야무짐 FDA 시설 등록", "d": "2026-12-16", "c": "FDA·통관", "done": false, "o": "이창은"}, {"t": "영문 콘텐츠 (로스터리·원두·레시피·브랜드 소개)", "d": "2026-12-16", "c": "콘텐츠·마케팅·런칭", "done": false, "o": "이창은"}, {"t": "주간 진행상황 점검 미팅 (12/16 수)", "d": "2026-12-16", "c": "기타 오퍼레이션", "done": false, "o": "이창은 · 양욱진 · 박성호"}, {"t": "주문·배송 알림 메일 문구", "d": "2026-12-16", "c": "콘텐츠·마케팅·런칭", "done": false, "o": "이창은"}, {"t": "중국어 콘텐츠·전자 라벨 (중국 진행 시)", "d": "2026-12-16", "c": "기타 오퍼레이션", "done": false, "o": "이창은"}, {"t": "캐나다 통관·식품 요건 확인", "d": "2026-12-16", "c": "FDA·통관", "done": false, "o": "이창은"}, {"t": "해외 포장 기준 정하기 (박스 규격별 부피 무게·완충재)", "d": "2026-12-16", "c": "물류", "done": false, "o": "이창은 · 야무짐"}, {"t": "홈·상품 화면의 임시 문구·이미지를 실제 내용으로 교체", "d": "2026-12-16", "c": "Shopify 스토어", "done": false, "o": "이창은 · 백승민"}, {"t": "테스트 주문 → 실제 발송 (미국 2~3건, 중국 1~2건)", "d": "2026-12-22", "c": "기타 오퍼레이션", "done": false, "o": "야무짐 · 이창은"}, {"t": "AI·검색 채널 연결 (ChatGPT·Google Merchant Center·Meta)", "d": "2026-12-23", "c": "콘텐츠·마케팅·런칭", "done": false, "o": "이창은 · 박성호"}, {"t": "결제 테스트 (수단별 실결제·환불 1건씩)", "d": "2026-12-23", "c": "결제·재무·세무", "done": false, "o": "양욱진"}, {"t": "런칭 알림 대상 목록 만들기 (뉴욕 팝업 고객 등)", "d": "2026-12-23", "c": "콘텐츠·마케팅·런칭", "done": false, "o": "이창은"}, {"t": "런칭 혜택·보도자료 할지 결정", "d": "2026-12-23", "c": "콘텐츠·마케팅·런칭", "done": false, "o": "이창은"}, {"t": "주간 진행상황 점검 미팅 (12/23 수)", "d": "2026-12-23", "c": "기타 오퍼레이션", "done": false, "o": "이창은 · 양욱진 · 박성호"}, {"t": "첫 정식 발주 수량 정하기", "d": "2026-12-23", "c": "상품·로스터리", "done": false, "o": "이창은"}, {"t": "통관·비용 확인 (배송일, 관세·수수료, 사전신고, 파손)", "d": "2026-12-23", "c": "FDA·통관", "done": false, "o": "이창은"}, {"t": "주간 진행상황 점검 미팅 (12/30 수)", "d": "2026-12-30", "c": "기타 오퍼레이션", "done": false, "o": "이창은 · 양욱진 · 박성호"}, {"t": "클라리멘토·에어리 FDA 2026 갱신 완료 확인", "d": "2026-12-31", "c": "FDA·통관", "done": false, "o": "이창은"}, {"t": "1월 물량 로스팅·스티커 부착·야무짐 발송", "d": "2027-01-04", "c": "상품·로스터리", "done": false, "o": "로스터리"}, {"t": "박스 야무짐 입고·영문 스티커 로스터리 전달", "d": "2027-01-04", "c": "패키지", "done": false, "o": "이창은"}, {"t": "테스트 결과 반영 (배송 안내 문구·요금·포장 기준)", "d": "2027-01-04", "c": "물류", "done": false, "o": "이창은"}, {"t": "주간 진행상황 점검 미팅 (1/6 수)", "d": "2027-01-06", "c": "기타 오퍼레이션", "done": false, "o": "이창은 · 양욱진 · 박성호"}, {"t": "초도 재고 야무짐 입고 (로트·로스팅일 기록)", "d": "2027-01-11", "c": "물류", "done": false, "o": "야무짐 · 이창은"}, {"t": "2월 에어리 라인업 준비 시작", "d": "2027-01-13", "c": "상품·로스터리", "done": false, "o": "이창은"}, {"t": "고객 응대 준비 (답변 예시·배송 지연·통관 문제 대응 기준)", "d": "2027-01-13", "c": "기타 오퍼레이션", "done": false, "o": "이창은"}, {"t": "런칭 콘텐츠 예약 (인스타그램·이메일)", "d": "2027-01-13", "c": "콘텐츠·마케팅·런칭", "done": false, "o": "이창은"}, {"t": "미국 주별 판매세 기준과 주별 주문 수 추적 방법 정하기", "d": "2027-01-13", "c": "결제·재무·세무", "done": false, "o": "양욱진"}, {"t": "시험용 샘플 상품 삭제·오픈 전 전체 화면 점검", "d": "2027-01-13", "c": "Shopify 스토어", "done": false, "o": "이창은 · 박성호"}, {"t": "오픈 전 전체 점검표 확인", "d": "2027-01-13", "c": "기타 오퍼레이션", "done": false, "o": "이창은"}, {"t": "운영 루틴 리허설 (하루 돌려 보기)", "d": "2027-01-13", "c": "기타 오퍼레이션", "done": false, "o": "야무짐 · 이창은"}, {"t": "주간 진행상황 점검 미팅 (1/13 수)", "d": "2027-01-13", "c": "기타 오퍼레이션", "done": false, "o": "이창은 · 양욱진 · 박성호"}, {"t": "소프트 오픈 (지인·팝업 고객 실주문)", "d": "2027-01-15", "c": "기타 오퍼레이션", "done": false, "o": "이창은"}, {"t": "🚀 글로벌 스토어 정식 오픈", "d": "2027-01-20", "c": "기타 오퍼레이션", "done": false, "o": "이창은"}, {"t": "오픈 후 첫 점검 (매출·배송 클레임·통관)", "d": "2027-02-03", "c": "기타 오퍼레이션", "done": false, "o": "이창은"}, {"t": "커피화·말릭·아이덴티티 FDA 시설 등록", "d": "2027-02-22", "c": "FDA·통관", "done": false, "o": "이창은"}, {"t": "DHL 2027 운임 제안서 확인하고 할인 구간(TYPE2·TYPE3) 기준으로 배송비 정하기", "d": null, "c": "물류", "done": true, "o": ""}, {"t": "PayPal 정산 계좌 연결 (PayPal 쪽 오류 해결 뒤)", "d": null, "c": "결제·재무·세무", "done": false, "o": "양욱진"}, {"t": "Shopify 직원 초대 (박성호·백승민·양욱진)", "d": null, "c": "Shopify 스토어", "done": false, "o": "이창은"}, {"t": "세무사 확인 (영세율 서류, PayPal 원화 입금 증빙)", "d": null, "c": "결제·재무·세무", "done": false, "o": "양욱진"}, {"t": "엑심베이 심사 승인 받고 Shopify에서 활성화", "d": null, "c": "결제·재무·세무", "done": false, "o": "양욱진"}, {"t": "예산 상한 확정", "d": null, "c": "결제·재무·세무", "done": false, "o": "양욱진"}];
+  var CATS = [["Shopify 스토어",150],["결제·재무·세무",45],["물류",205],["FDA·통관",5],["상품·로스터리",95],["패키지",28],["콘텐츠·마케팅·런칭",270],["기타 오퍼레이션",220]];
+  var hue = {}; CATS.forEach(function (c) { hue[c[0]] = c[1]; });
+  var DAY = 86400000, wk = ["일","월","화","수","목","금","토"];
+  var now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  var FIRST = new Date(2026, 10, 16), LAST = new Date(2027, 0, 24), OPEN = new Date(2027, 0, 20);
+  var parse = function (d) { var a = d.split("-"); return new Date(+a[0], +a[1] - 1, +a[2]); };
+  var key = function (d) { return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); };
+  var active = null;
+  try { active = localStorage.getItem("gs-cat") || null; } catch (e) {}
+  if (active && !(active in hue)) active = null;
+  var el = function (tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  var byDay = {}, after = [];
+  TASKS.forEach(function (t) { if (!t.d) return; var d = parse(t.d); if (d > LAST) { after.push(t); return; } (byDay[key(d)] = byDay[key(d)] || []).push(t); });
+  var order = function (a, b) { return (a.done - b.done) || CATS.findIndex(function (c) { return c[0] === a.c; }) - CATS.findIndex(function (c) { return c[0] === b.c; }); };
+
+  function drawFilters() {
+    var box = document.getElementById("filters"); box.textContent = "";
+    var all = el("button", "gs-fall", "전체 " + TASKS.length); all.type = "button"; all.id = "f-all"; all.setAttribute("aria-pressed", String(!active));
+    all.addEventListener("click", function () { setCat(null); }); box.appendChild(all);
+    CATS.forEach(function (c, i) {
+      var n = TASKS.filter(function (t) { return t.c === c[0]; }).length; if (!n) return;
+      var b = el("button", "gs-fbtn", c[0]); b.type = "button"; b.id = "f-" + i; b.style.setProperty("--h", c[1]);
+      if (c[0] === "기타 오퍼레이션") b.style.setProperty("--cs", "12%");
+      b.appendChild(el("small", null, n)); b.setAttribute("aria-pressed", String(!active || active === c[0]));
+      b.addEventListener("click", function () { setCat(active === c[0] ? null : c[0]); }); box.appendChild(b);
+    });
+  }
+  function setCat(c) { active = c; try { c ? localStorage.setItem("gs-cat", c) : localStorage.removeItem("gs-cat"); } catch (e) {} drawFilters(); draw(); }
+  function paint(n, t) { n.style.setProperty("--h", hue[t.c]); if (t.c === "기타 오퍼레이션") n.style.setProperty("--cs", "12%"); }
+  function draw() {
+    var weeks = document.getElementById("weeks"), ag = document.getElementById("agenda"); weeks.textContent = ""; ag.textContent = "";
+    var row;
+    for (var d = new Date(FIRST), i = 0; d <= LAST; d = new Date(d.getTime() + DAY + 3600000), d = new Date(d.getFullYear(), d.getMonth(), d.getDate()), i++) {
+      if (i % 7 === 0) { row = el("div", "gs-week"); weeks.appendChild(row); }
+      var list = (byDay[key(d)] || []).filter(function (t) { return !active || t.c === active; }).sort(order);
+      var cell = el("div", "gs-day" + (d.getDay() === 0 || d.getDay() === 6 ? " is-out" : "") + (+d === +today ? " is-today" : "") + (+d === +OPEN ? " is-open" : ""));
+      cell.appendChild(el("span", "gs-num", (d.getDate() === 1 || i === 0 ? (d.getMonth() + 1) + "/" : "") + d.getDate() + (+d === +OPEN ? " 오픈" : "")));
+      list.forEach(function (t) { var e = el("div", "gs-ev" + (t.done ? " is-done" : ""), t.t); e.title = t.c + " · " + t.t + (t.o ? " (" + t.o + ")" : ""); paint(e, t); cell.appendChild(e); });
+      row.appendChild(cell);
+      if (list.length) {
+        var dayRow = el("div", "gs-ag-day" + (+d === +today ? " is-today" : ""));
+        dayRow.appendChild(el("time", null, (d.getMonth() + 1) + "/" + d.getDate() + " (" + wk[d.getDay()] + ")"));
+        var items = el("div", "gs-ag-list");
+        list.forEach(function (t) { var it = el("div", "gs-ag-item" + (t.done ? " is-done" : "")); var tag = el("span", "gs-tagc", t.c); paint(tag, t); it.appendChild(tag); it.appendChild(el("b", null, t.t)); items.appendChild(it); });
+        dayRow.appendChild(items); ag.appendChild(dayRow);
+      }
+    }
+    if (!ag.children.length) ag.appendChild(el("p", "gs-after", "이 카테고리에는 날짜가 정해진 일이 없습니다."));
+    var aft = after.filter(function (t) { return !active || t.c === active; });
+    document.getElementById("after").textContent = aft.length ? "오픈 이후: " + aft.map(function (t) { var d = parse(t.d); return (d.getMonth() + 1) + "/" + d.getDate() + " " + t.t; }).join(" · ") : "";
+  }
+  var cal = document.getElementById("cal"), vb = document.getElementById("viewbtn");
+  vb.addEventListener("click", function () { var on = cal.classList.toggle("is-list"); vb.textContent = on ? "달력으로 보기" : "목록으로 보기"; });
+  drawFilters(); draw();
+})();
+</script>
+
+<script>
+(function () {
+  var root = document.documentElement, btn = document.getElementById("themebtn");
+  var sysDark = function () { return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches; };
+  var isDark = function () { return root.getAttribute("data-theme") === "dark"; };
+  var label = function () { btn.textContent = isDark() ? "밝은 화면으로" : "어두운 화면으로"; };
+  var saved = null;
+  try { saved = localStorage.getItem("gs-theme"); if (saved === "light" || saved === "dark") root.setAttribute("data-theme", saved); } catch (e) {}
+  if (!root.getAttribute("data-theme") || !saved) root.setAttribute("data-theme", saved === "dark" ? "dark" : "light");
+  label();
+  btn.addEventListener("click", function () { var next = isDark() ? "light" : "dark"; root.setAttribute("data-theme", next); try { localStorage.setItem("gs-theme", next); } catch (e) {} label(); });
+})();
+</script>
+
+</body>
+</html>
