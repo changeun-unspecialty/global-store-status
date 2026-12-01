@@ -139,7 +139,26 @@ h2 { font-family: var(--display); font-size: 19px; margin: 0 0 12px; }
   .gs-cal .gs-agenda .gs-ag-day:first-child { border-top: 0; }
   .gs-view { display: none; }
 }
+
+/* 한 줄 결론 아래 카테고리 요약 */
+.gs-sum { margin-top: 14px; }
+.gs-sum-row { display: grid; grid-template-columns: 52px minmax(120px, 170px) minmax(110px, 1fr) minmax(0, 1.5fr); gap: 4px 14px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+.gs-sum-row > * { min-width: 0; }
+.gs-pri { font-size: 12px; text-align: center; border-radius: 999px; padding: 1px 0; white-space: nowrap; }
+.gs-pri-h { color: var(--accent); background: var(--accent-soft); font-weight: 700; }
+.gs-pri-m { color: var(--idle); background: var(--idle-bg); }
+.gs-pri-l { color: var(--muted); border: 1px solid var(--line); }
+.gs-sum-name { font-weight: 700; }
+.gs-prog { display: flex; align-items: center; gap: 8px; }
+.gs-bar { flex: 1; height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
+.gs-bar i { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
+.gs-prog span { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+.gs-sum-next { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gs-sum-next b { color: var(--ink); font-weight: 500; font-variant-numeric: tabular-nums; }
+.gs-verdict p.gs-sum-note { margin-top: 10px; font-size: 12.5px; color: var(--muted); max-width: none; border-top: 1px solid var(--line); padding-top: 10px; }
 @media (max-width: 620px) {
+  .gs-sum-row { grid-template-columns: 52px 1fr; }
+  .gs-sum-row .gs-prog, .gs-sum-row .gs-sum-next { grid-column: 1 / -1; }
   .gs-dday { text-align: left; }
   .gs-stream { grid-template-columns: 1fr auto; }
   .gs-stream > div:last-child { grid-column: 1 / -1; }
@@ -165,8 +184,9 @@ h2 { font-family: var(--display); font-size: 19px; margin: 0 0 12px; }
 
   <section class="gs-verdict" id="verdict">
     <h2>한 줄 결론</h2>
-    <p><strong>1월 20일 오픈은 아직 맞출 수 있습니다.</strong> 스토어와 결제는 일정보다 앞서 있습니다. 스토어가 공개됐고, PayPal이 연결됐고, 엑심베이는 심사 중입니다.</p>
-    <p>남은 고비는 두 가지입니다. 창고(3PL)는 12월 2일, 미국 FDA 대행사는 12월 9일까지 정해야 12월 22일 테스트 발송을 할 수 있습니다. 창고도 FDA 시설 등록 대상이라 두 일이 이어져 있습니다.</p>
+    <p><strong>1월 20일 오픈은 현재 일정상 문제 없습니다.</strong> 8개 카테고리의 진행 상황과 우선순위는 아래와 같습니다.</p>
+    <div class="gs-sum" id="catsum" aria-label="카테고리별 진행 상황과 우선순위"></div>
+    <p class="gs-sum-note">진행은 끝낸 할 일 수 / 전체 할 일 수입니다. 우선순위는 지금 먼저 챙겨야 하는 순서입니다.</p>
   </section>
 
   <section id="schedule">
@@ -361,7 +381,27 @@ h2 { font-family: var(--display); font-size: 19px; margin: 0 0 12px; }
   }
   var cal = document.getElementById("cal"), vb = document.getElementById("viewbtn");
   vb.addEventListener("click", function () { var on = cal.classList.toggle("is-list"); vb.textContent = on ? "달력으로 보기" : "목록으로 보기"; });
-  drawFilters(); draw();
+
+  // 한 줄 결론 아래 요약: 우선순위는 손으로 정한 순서(위에서부터), 진행·다음 마감은 할 일에서 계산
+  var PRIORITY = [["FDA·통관","높음"],["물류","높음"],["패키지","높음"],["상품·로스터리","보통"],["결제·재무·세무","보통"],["Shopify 스토어","보통"],["콘텐츠·마케팅·런칭","낮음"],["기타 오퍼레이션","낮음"]];
+  function drawSummary() {
+    var box = document.getElementById("catsum"); if (!box) return; box.textContent = "";
+    PRIORITY.forEach(function (p) {
+      var list = TASKS.filter(function (t) { return t.c === p[0]; }); if (!list.length) return;
+      var done = list.filter(function (t) { return t.done; }).length;
+      var open = list.filter(function (t) { return !t.done && t.d; }).sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
+      var row = el("div", "gs-sum-row");
+      row.appendChild(el("span", "gs-pri gs-pri-" + (p[1] === "높음" ? "h" : p[1] === "보통" ? "m" : "l"), p[1]));
+      row.appendChild(el("span", "gs-sum-name", p[0]));
+      var prog = el("div", "gs-prog"), bar = el("div", "gs-bar"), fill = el("i"); fill.style.width = Math.round(done / list.length * 100) + "%"; bar.appendChild(fill);
+      prog.appendChild(bar); prog.appendChild(el("span", null, done + " / " + list.length)); row.appendChild(prog);
+      var next = el("div", "gs-sum-next");
+      if (open.length) { var d = parse(open[0].d); next.appendChild(el("b", null, "다음 " + (d.getMonth() + 1) + "/" + d.getDate() + " ")); next.appendChild(document.createTextNode(open[0].t)); next.title = open[0].t; }
+      else next.textContent = "날짜가 정해진 남은 일 없음";
+      row.appendChild(next); box.appendChild(row);
+    });
+  }
+  drawFilters(); draw(); drawSummary();
 })();
 </script>
 
